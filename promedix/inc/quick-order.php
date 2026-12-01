@@ -103,6 +103,7 @@ function promedix_oneclick_handle() {
 	}
 
 	promedix_oneclick_send_to_crm( $order );
+	promedix_keycrm_check_sent( $order->get_id() );
 
 	wp_send_json_success( array(
 		'message' => sprintf( __( 'Дякуємо! Замовлення №%s прийнято. Ми зателефонуємо вам найближчим часом.', 'promedix' ), $order->get_order_number() ),
@@ -139,3 +140,37 @@ function promedix_oneclick_send_to_crm( $order ) {
 	}
 }
 add_action( 'wp_ajax_nopriv_pmx_oneclick', 'promedix_oneclick_handle' );
+
+/*
+ * Alert when an order did not reach KeyCRM (e.g. KeyCRM stopped accepting the
+ * API key). The plugin marks a sent order with _keycrm_order_id; if that is
+ * missing right after the send, add an order note and email the shop once.
+ * Runs after the plugin (priority 10) for checkout orders, and directly after
+ * promedix_oneclick_send_to_crm() for one-click orders.
+ */
+function promedix_keycrm_check_sent( $order_id ) {
+	if ( ! class_exists( 'WC_Keycrm_Base' ) || ! function_exists( 'wc_get_order' ) ) {
+		return;
+	}
+	$order = wc_get_order( $order_id );
+	if ( ! $order || $order->get_meta( '_keycrm_order_id' ) || $order->get_meta( '_pmx_keycrm_alerted' ) ) {
+		return;
+	}
+	$order->update_meta_data( '_pmx_keycrm_alerted', time() );
+	$order->add_order_note( __( 'Замовлення не передано в KeyCRM. Перевірте API-ключ у WooCommerce → Налаштування → Інтеграція → KeyCRM, потім там само в полі вивантаження замовлень вкажіть цей номер, щоб надіслати його повторно.', 'promedix' ) );
+	$order->save();
+
+	$settings = get_option( 'woocommerce_new_order_settings' );
+	$to       = ( is_array( $settings ) && ! empty( $settings['recipient'] ) ) ? $settings['recipient'] : get_option( 'admin_email' );
+	$subject  = sprintf( __( '[%1$s] Замовлення №%2$s не потрапило в KeyCRM', 'promedix' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $order->get_order_number() );
+	$body     = sprintf(
+		/* translators: 1: order number, 2: order admin URL */
+		__( "Замовлення №%1\$s створено на сайті, але KeyCRM його не прийняв.\n\nНайчастіша причина: KeyCRM не приймає API-ключ. Скопіюйте ключ у KeyCRM (Налаштування → Загальні → API-ключ) і вставте у WooCommerce → Налаштування → Інтеграція → KeyCRM.\n\nПодробиці: WooCommerce → Стан → Журнали, файл keycrm-….\n\nЗамовлення: %2\$s", 'promedix' ),
+		$order->get_order_number(),
+		$order->get_edit_order_url()
+	);
+	wp_mail( $to, $subject, $body );
+}
+add_action( 'woocommerce_checkout_order_processed', function ( $order_id ) {
+	promedix_keycrm_check_sent( $order_id );
+}, 20, 1 );
