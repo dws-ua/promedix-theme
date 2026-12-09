@@ -22,6 +22,15 @@ function promedix_solid_colors() {
 		'Чорний'        => '#1E2326',
 		'Блакитний'     => '#BFDDF2',
 		'Сірий'         => '#9AA5AB',
+		'Бежевий'       => '#D9C2A3',
+		// RU copies of the same terms (no WPML link between them).
+		'Белый'         => '#FFFFFF',
+		'Розовый'       => '#F3B9CB',
+		'Синий'         => '#2F3F6E',
+		'Черный'        => '#1E2326',
+		'Голубой'       => '#BFDDF2',
+		'Серый'         => '#9AA5AB',
+		'Бежевый'       => '#D9C2A3',
 	) );
 }
 function promedix_is_print( $term ) {

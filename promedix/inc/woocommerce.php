@@ -365,6 +365,19 @@ add_action( 'save_post_product', function () {
 	}
 } );
 
+/** CSS colour of a product's plain colour (pa_color), or '' for prints and unknown colours. */
+function promedix_swatch_color( $id ) {
+	if ( ! function_exists( 'promedix_solid_colors' ) ) {
+		return '';
+	}
+	$names = wc_get_product_terms( $id, 'pa_color', array( 'fields' => 'names' ) );
+	$map   = promedix_solid_colors();
+	if ( 1 === count( $names ) && isset( $map[ $names[0] ] ) ) {
+		return $map[ $names[0] ];
+	}
+	return '';
+}
+
 function promedix_swatches( $product_id, $max = 3 ) {
 	$slug = get_post_field( 'post_name', $product_id );
 	if ( ! preg_match( '/promedix-(\d{3})/', $slug, $m ) ) {
@@ -379,9 +392,18 @@ function promedix_swatches( $product_id, $max = 3 ) {
 	$more = count( $ids ) - $max;
 	$out  = '<span class="pmx-swatches">';
 	foreach ( array_slice( $ids, 0, $max ) as $id ) {
-		$img = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
-		$cls = 'pmx-swatch' . ( $id === (int) $product_id ? ' is-current' : '' );
-		$out .= '<a class="' . $cls . '" href="' . esc_url( get_permalink( $id ) ) . '" title="' . esc_attr( promedix_short_title( get_the_title( $id ) ) ) . '"' . ( $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : '' ) . '><span class="pmx-visually-hidden">' . esc_html( get_the_title( $id ) ) . '</span></a>';
+		$cls   = 'pmx-swatch' . ( $id === (int) $product_id ? ' is-current' : '' );
+		$color = promedix_swatch_color( $id );
+		if ( $color ) {
+			// Plain colour: a solid dot ("Білий", "Чорний"...).
+			$cls  .= ' is-solid' . ( 0 === strpos( $color, '#FFF' ) ? ' is-light' : '' );
+			$style = ' style="background:' . esc_attr( $color ) . '"';
+		} else {
+			// Print: a crop of the product photo shows the pattern.
+			$img   = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
+			$style = $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : '';
+		}
+		$out .= '<a class="' . $cls . '" href="' . esc_url( get_permalink( $id ) ) . '" title="' . esc_attr( promedix_short_title( get_the_title( $id ) ) ) . '"' . $style . '><span class="pmx-visually-hidden">' . esc_html( get_the_title( $id ) ) . '</span></a>';
 	}
 	if ( $more > 0 ) {
 		$out .= '<a class="pmx-swatch-more" href="' . esc_url( get_permalink( $product_id ) ) . '#pmx-colors" title="' . esc_attr__( 'Усі кольори моделі', 'promedix' ) . '">+' . (int) $more . '</a>';
