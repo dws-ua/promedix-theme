@@ -22,6 +22,17 @@ function promedix_solid_colors() {
 		'Чорний'        => '#1E2326',
 		'Блакитний'     => '#BFDDF2',
 		'Сірий'         => '#9AA5AB',
+		'Бежевий'       => '#D9C2A3',
+		// RU copies of the same terms (no WPML link between them).
+		'Белый'         => '#FFFFFF',
+		'Розовый'       => '#F3B9CB',
+		'Синий'         => '#2F3F6E',
+		'Черный'        => '#1E2326',
+		'Чёрный'        => '#1E2326',
+		'чёрный'        => '#1E2326',
+		'Голубой'       => '#BFDDF2',
+		'Серый'         => '#9AA5AB',
+		'Бежевый'       => '#D9C2A3',
 	) );
 }
 function promedix_is_print( $term ) {
@@ -408,7 +419,8 @@ add_action( 'woocommerce_single_product_summary', function () {
 	if ( $t ) {
 		$name = implode( ', ', $t );
 	}
-	echo '<div class="pmx-model-colors" id="pmx-colors"><p class="pmx-label">' . esc_html__( 'Колір', 'promedix' ) . ( $name ? ': <span>' . esc_html( $name ) . '</span>' : '' ) . '</p>' . $sw . '</div>'; // phpcs:ignore
+	$label = 'ru' === apply_filters( 'wpml_current_language', null ) ? 'Цвет' : __( 'Колір', 'promedix' );
+	echo '<div class="pmx-model-colors" id="pmx-colors"><p class="pmx-label">' . esc_html( $label ) . ( $name ? ': <span>' . esc_html( $name ) . '</span>' : '' ) . '</p>' . $sw . '</div>'; // phpcs:ignore
 }, 25 );
 
 /* "For teams" line under the buy button. */

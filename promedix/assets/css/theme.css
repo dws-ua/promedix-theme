@@ -398,6 +398,9 @@ input[type=checkbox], input[type=radio] { accent-color: var(--primary); width: 2
 .pmx-swatches { gap: 8px; bottom: 6px; }
 .pmx-swatch { width: 24px; height: 24px; display: block; border-radius: 50%; background: var(--product-photo-bg) center / 260% no-repeat; border: 1px solid var(--control-border); box-shadow: 0 0 0 2px #fff; transition: box-shadow var(--t) ease; }
 .pmx-swatch.is-current, .pmx-swatch:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--heading); }
+.pmx-swatch.is-solid { background-size: auto; }
+.pmx-swatch.has-detail { background-size: cover; background-position: center; }
+.pmx-swatch.is-light { border-color: #C9D3D8; }
 .pmx-swatch-more { font-size: .8125rem; font-weight: 700; color: var(--text-muted); margin-left: 2px; }
 .pmx-fav { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: rgba(255,255,255,.85); color: var(--heading); cursor: pointer; border-radius: 50%; z-index: 2; transition: background-color var(--t) ease, color var(--t) ease; }
 .pmx-fav:hover { background: #fff; color: var(--primary); }
@@ -1206,3 +1209,7 @@ a.pmx-minicart__name:hover { color: var(--primary); text-decoration: underline; 
   .woocommerce tr.woocommerce-shipping-totals .woocommerce-shipping-destination { margin: 6px 0 0; font-size: .875rem; font-weight: 500; color: var(--text-muted); text-align: left; }
   .woocommerce tr.woocommerce-shipping-totals .woocommerce-shipping-calculator { text-align: left; }
 }
+
+/* 3.7.6: «Медичне взуття для закладів» */
+.pmx-zaklady .pmx-teams__cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pmx-zaklady .pmx-card-form > p { margin: 0 0 20px; color: var(--text); }
