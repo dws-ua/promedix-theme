@@ -378,6 +378,70 @@ function promedix_swatch_color( $id ) {
 	return '';
 }
 
+/**
+ * Where the print is clearly visible on each main photo: [x, y, width] as fractions of the image.
+ * Keyed by the photo file name; others use the default (front toe of the left clog).
+ */
+function promedix_swatch_focus( $file ) {
+	$map = array(
+		'Promedix715Літо-1.jpg'                     => array( .35, .38, .12 ),
+		'Promedix698Метелик-1-1.jpg'                => array( .40, .50, .12 ),
+		'Promedix708Квітки-1.jpg'                   => array( .33, .57, .11 ),
+		'Promedix707Girls-1.jpg'                    => array( .36, .50, .11 ),
+		'Promedix707Лікар-1.jpg'                    => array( .36, .50, .11 ),
+		'Promedix707Весна-1.jpg'                    => array( .24, .56, .11 ),
+		'Promedix707Квіткові-1.jpg'                 => array( .36, .52, .11 ),
+		'zhinochi-sabo-promedix-714-nartsys-1.jpg'  => array( .40, .36, .11 ),
+		'zhinochi-sabo-promedix-714-buket.jpg'      => array( .28, .45, .12 ),
+		'zhinochi-sabo-promedix-714-piony.jpg'      => array( .28, .45, .12 ),
+		'zhinochi-sabo-promedix-708-bdzhilka.jpg'   => array( .28, .55, .12 ),
+		'zhinochi-sabo-promedix-154-fialka.jpg'     => array( .38, .47, .12 ),
+		'zhinochi-sabo-promedix-154-tiulpan.jpg'    => array( .38, .47, .12 ),
+		'zhinochi-sabo-promedix-707-sonechko.jpg'   => array( .30, .55, .12 ),
+	);
+	$map = apply_filters( 'promedix_swatch_focus', $map );
+	return isset( $map[ $file ] ) ? $map[ $file ] : array( .34, .52, .11 );
+}
+
+/**
+ * URL of a 120×120 close-up of the print (made once from the main photo, next to it in uploads).
+ * Returns '' when the photo is missing or the image editor fails; then the plain thumbnail is used.
+ */
+function promedix_swatch_detail( $id ) {
+	$att  = (int) get_post_thumbnail_id( $id );
+	$file = $att ? get_attached_file( $att ) : '';
+	if ( ! $file || ! file_exists( $file ) ) {
+		return '';
+	}
+	$focus = promedix_swatch_focus( wp_basename( $file ) );
+	$sig   = md5( wp_basename( $file ) . implode( ',', $focus ) . '-v1' );
+	$meta  = get_post_meta( $att, '_pmx_swatch', true );
+	$dest  = preg_replace( '/\.[a-z0-9]+$/i', '', $file ) . '-pmx-swatch.jpg';
+	if ( is_array( $meta ) && isset( $meta['sig'] ) && $meta['sig'] === $sig && file_exists( $dest ) ) {
+		return $meta['url'];
+	}
+	$ed = wp_get_image_editor( $file );
+	if ( is_wp_error( $ed ) ) {
+		return '';
+	}
+	$size = $ed->get_size();
+	$side = (int) round( $focus[2] * $size['width'] );
+	$x    = (int) max( 0, min( $size['width'] - $side, round( $focus[0] * $size['width'] - $side / 2 ) ) );
+	$y    = (int) max( 0, min( $size['height'] - $side, round( $focus[1] * $size['height'] - $side / 2 ) ) );
+	if ( is_wp_error( $ed->crop( $x, $y, $side, $side, 120, 120 ) ) ) {
+		return '';
+	}
+	$ed->set_quality( 82 );
+	$saved = $ed->save( $dest, 'image/jpeg' );
+	if ( is_wp_error( $saved ) ) {
+		return '';
+	}
+	$up  = wp_get_upload_dir();
+	$url = str_replace( wp_normalize_path( $up['basedir'] ), $up['baseurl'], wp_normalize_path( $saved['path'] ) );
+	update_post_meta( $att, '_pmx_swatch', array( 'sig' => $sig, 'url' => $url ) );
+	return $url;
+}
+
 function promedix_swatches( $product_id, $max = 3 ) {
 	$slug = get_post_field( 'post_name', $product_id );
 	if ( ! preg_match( '/promedix-(\d{3})/', $slug, $m ) ) {
@@ -399,8 +463,13 @@ function promedix_swatches( $product_id, $max = 3 ) {
 			$cls  .= ' is-solid' . ( 0 === strpos( $color, '#FFF' ) ? ' is-light' : '' );
 			$style = ' style="background:' . esc_attr( $color ) . '"';
 		} else {
-			// Print: a crop of the product photo shows the pattern.
-			$img   = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
+			// Print: a close-up of one motif from the product photo.
+			$img = promedix_swatch_detail( $id );
+			if ( $img ) {
+				$cls .= ' has-detail';
+			} else {
+				$img = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
+			}
 			$style = $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : '';
 		}
 		$out .= '<a class="' . $cls . '" href="' . esc_url( get_permalink( $id ) ) . '" title="' . esc_attr( promedix_short_title( get_the_title( $id ) ) ) . '"' . $style . '><span class="pmx-visually-hidden">' . esc_html( get_the_title( $id ) ) . '</span></a>';
