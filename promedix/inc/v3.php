@@ -136,6 +136,10 @@ function promedix_current_title() {
 	if ( is_tax() || is_category() || is_tag() ) {
 		return single_term_title( '', false );
 	}
+	if ( is_home() && ! is_front_page() ) {
+		$blog = (int) get_option( 'page_for_posts' );
+		return $blog ? get_the_title( $blog ) : __( 'Блог', 'promedix' );
+	}
 	if ( is_search() ) {
 		/* translators: %s: search query */
 		return sprintf( __( 'Пошук: «%s»', 'promedix' ), get_search_query() );

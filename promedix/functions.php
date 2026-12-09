@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PROMEDIX_VERSION', '3.7.7' );
+define( 'PROMEDIX_VERSION', '3.7.8' );
 
 require_once get_theme_file_path( 'inc/helpers.php' );
 require_once get_theme_file_path( 'inc/shortcodes.php' );
@@ -21,6 +21,7 @@ require_once get_theme_file_path( 'inc/woo-v3.php' );
 require_once get_theme_file_path( 'inc/quick-order.php' );
 require_once get_theme_file_path( 'inc/mobile.php' );
 require_once get_theme_file_path( 'inc/minicart.php' );
+require_once get_theme_file_path( 'inc/article.php' );
 
 /**
  * Theme setup.

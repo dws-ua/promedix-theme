@@ -688,3 +688,20 @@
       .then(function () { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); });
   });
 })();
+
+/* 3.7.8: highlight the current section in the article contents. */
+(function () {
+  var links = document.querySelectorAll('.pmx-toc a[href^="#"]');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-active'); });
+      var a = map[e.target.id];
+      if (a) a.classList.add('is-active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
