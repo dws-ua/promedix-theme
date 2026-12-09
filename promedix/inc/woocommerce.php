@@ -24,17 +24,28 @@ add_action( 'woocommerce_before_cart_totals', function () {
  */
 add_filter( 'woocommerce_billing_fields', function ( $fields ) {
 	if ( isset( $fields['billing_company'] ) ) {
-		$fields['billing_company']['label']    = __( 'Назва закладу або компанії (необов’язково)', 'promedix' );
+		$fields['billing_company']['label']    = __( 'Назва закладу або компанії', 'promedix' );
 		$fields['billing_company']['required'] = false;
 		$fields['billing_company']['priority'] = 25;
 	}
 	$fields['billing_edrpou'] = array(
-		'label'    => __( 'Код ЄДРПОУ для рахунку (необов’язково)', 'promedix' ),
+		'label'    => __( 'Код ЄДРПОУ для рахунку', 'promedix' ),
 		'required' => false,
 		'class'    => array( 'form-row-wide' ),
 		'priority' => 26,
 		'type'     => 'text',
 	);
+	// WooCommerce adds "(необов’язково)" to optional labels itself.
+	// Only one country to ship to: hide the field (its value is still sent).
+	if ( isset( $fields['billing_country'] ) && function_exists( 'WC' ) && WC()->countries && 1 === count( WC()->countries->get_allowed_countries() ) ) {
+		$fields['billing_country']['class'][] = 'pmx-country-single';
+	}
+	return $fields;
+} );
+add_filter( 'woocommerce_shipping_fields', function ( $fields ) {
+	if ( isset( $fields['shipping_country'] ) && function_exists( 'WC' ) && WC()->countries && 1 === count( WC()->countries->get_shipping_countries() ) ) {
+		$fields['shipping_country']['class'][] = 'pmx-country-single';
+	}
 	return $fields;
 } );
 
@@ -255,7 +266,7 @@ function promedix_product_accordions() {
 		'delivery' => array(
 			'icon'  => 'truck',
 			'title' => __( 'Доставка', 'promedix' ),
-			'html'  => '<p>' . esc_html__( 'Відправляємо Новою поштою по всій Україні.', 'promedix' ) . '</p><p><a href="' . esc_url( $delivery_url ) . '">' . esc_html__( 'Усе про оплату і доставку', 'promedix' ) . '</a></p>',
+			'html'  => '<p>' . esc_html__( 'Нова Пошта: у відділення, поштомат або кур’єром додому, 1–5 днів. Безкоштовно від 2000 грн.', 'promedix' ) . '</p><p><a href="' . esc_url( $delivery_url ) . '">' . esc_html__( 'Усе про оплату і доставку', 'promedix' ) . '</a></p>',
 		),
 		'sizes' => array(
 			'icon'  => 'ruler',
@@ -313,7 +324,7 @@ function promedix_short_title( $title ) {
 }
 remove_action( 'woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title', 10 );
 add_action( 'woocommerce_shop_loop_item_title', function () {
-	echo '<h2 class="' . esc_attr( apply_filters( 'woocommerce_product_loop_title_classes', 'woocommerce-loop-product__title' ) ) . '">' . esc_html( promedix_short_title( get_the_title() ) ) . '</h2>';
+	echo '<h2 class="' . esc_attr( apply_filters( 'woocommerce_product_loop_title_classes', 'woocommerce-loop-product__title' ) ) . '">' . esc_html( get_the_title() ) . '</h2>';
 }, 10 );
 
 /**
@@ -321,7 +332,10 @@ add_action( 'woocommerce_shop_loop_item_title', function () {
  * Cached for 12 hours; cleared when a product is saved.
  */
 function promedix_model_map() {
-	$map = get_transient( 'promedix_model_map' );
+	// One cache per WPML language: a shared cache made UA cards link to RU products (and back).
+	$lang = apply_filters( 'wpml_current_language', null );
+	$key  = 'promedix_model_map' . ( $lang ? '_' . sanitize_key( $lang ) : '' );
+	$map  = get_transient( $key );
 	if ( is_array( $map ) ) {
 		return $map;
 	}
@@ -341,12 +355,92 @@ function promedix_model_map() {
 			$map[ $m[1] ][] = (int) $id;
 		}
 	}
-	set_transient( 'promedix_model_map', $map, 12 * HOUR_IN_SECONDS );
+	set_transient( $key, $map, 12 * HOUR_IN_SECONDS );
 	return $map;
 }
 add_action( 'save_post_product', function () {
 	delete_transient( 'promedix_model_map' );
+	foreach ( array( 'uk', 'ru' ) as $lang ) {
+		delete_transient( 'promedix_model_map_' . $lang );
+	}
 } );
+
+/** CSS colour of a product's plain colour (pa_color), or '' for prints and unknown colours. */
+function promedix_swatch_color( $id ) {
+	if ( ! function_exists( 'promedix_solid_colors' ) ) {
+		return '';
+	}
+	$names = wc_get_product_terms( $id, 'pa_color', array( 'fields' => 'names' ) );
+	$map   = promedix_solid_colors();
+	if ( 1 === count( $names ) && isset( $map[ $names[0] ] ) ) {
+		return $map[ $names[0] ];
+	}
+	return '';
+}
+
+/**
+ * Where the print is clearly visible on each main photo: [x, y, width] as fractions of the image.
+ * Keyed by the photo file name; others use the default (front toe of the left clog).
+ */
+function promedix_swatch_focus( $file ) {
+	$map = array(
+		'Promedix715Літо-1.jpg'                     => array( .35, .38, .12 ),
+		'Promedix698Метелик-1-1.jpg'                => array( .40, .50, .12 ),
+		'Promedix708Квітки-1.jpg'                   => array( .33, .57, .11 ),
+		'Promedix707Girls-1.jpg'                    => array( .36, .50, .11 ),
+		'Promedix707Лікар-1.jpg'                    => array( .36, .50, .11 ),
+		'Promedix707Весна-1.jpg'                    => array( .24, .56, .11 ),
+		'Promedix707Квіткові-1.jpg'                 => array( .36, .52, .11 ),
+		'zhinochi-sabo-promedix-714-nartsys-1.jpg'  => array( .40, .36, .11 ),
+		'zhinochi-sabo-promedix-714-buket.jpg'      => array( .28, .45, .12 ),
+		'zhinochi-sabo-promedix-714-piony.jpg'      => array( .28, .45, .12 ),
+		'zhinochi-sabo-promedix-708-bdzhilka.jpg'   => array( .28, .55, .12 ),
+		'zhinochi-sabo-promedix-154-fialka.jpg'     => array( .38, .47, .12 ),
+		'zhinochi-sabo-promedix-154-tiulpan.jpg'    => array( .38, .47, .12 ),
+		'zhinochi-sabo-promedix-707-sonechko.jpg'   => array( .30, .55, .12 ),
+	);
+	$map = apply_filters( 'promedix_swatch_focus', $map );
+	return isset( $map[ $file ] ) ? $map[ $file ] : array( .34, .52, .11 );
+}
+
+/**
+ * URL of a 120×120 close-up of the print (made once from the main photo, next to it in uploads).
+ * Returns '' when the photo is missing or the image editor fails; then the plain thumbnail is used.
+ */
+function promedix_swatch_detail( $id ) {
+	$att  = (int) get_post_thumbnail_id( $id );
+	$file = $att ? get_attached_file( $att ) : '';
+	if ( ! $file || ! file_exists( $file ) ) {
+		return '';
+	}
+	$focus = promedix_swatch_focus( wp_basename( $file ) );
+	$sig   = md5( wp_basename( $file ) . implode( ',', $focus ) . '-v1' );
+	$meta  = get_post_meta( $att, '_pmx_swatch', true );
+	$dest  = preg_replace( '/\.[a-z0-9]+$/i', '', $file ) . '-pmx-swatch.jpg';
+	if ( is_array( $meta ) && isset( $meta['sig'] ) && $meta['sig'] === $sig && file_exists( $dest ) ) {
+		return $meta['url'];
+	}
+	$ed = wp_get_image_editor( $file );
+	if ( is_wp_error( $ed ) ) {
+		return '';
+	}
+	$size = $ed->get_size();
+	$side = (int) round( $focus[2] * $size['width'] );
+	$x    = (int) max( 0, min( $size['width'] - $side, round( $focus[0] * $size['width'] - $side / 2 ) ) );
+	$y    = (int) max( 0, min( $size['height'] - $side, round( $focus[1] * $size['height'] - $side / 2 ) ) );
+	if ( is_wp_error( $ed->crop( $x, $y, $side, $side, 120, 120 ) ) ) {
+		return '';
+	}
+	$ed->set_quality( 82 );
+	$saved = $ed->save( $dest, 'image/jpeg' );
+	if ( is_wp_error( $saved ) ) {
+		return '';
+	}
+	$up  = wp_get_upload_dir();
+	$url = str_replace( wp_normalize_path( $up['basedir'] ), $up['baseurl'], wp_normalize_path( $saved['path'] ) );
+	update_post_meta( $att, '_pmx_swatch', array( 'sig' => $sig, 'url' => $url ) );
+	return $url;
+}
 
 function promedix_swatches( $product_id, $max = 3 ) {
 	$slug = get_post_field( 'post_name', $product_id );
@@ -362,9 +456,23 @@ function promedix_swatches( $product_id, $max = 3 ) {
 	$more = count( $ids ) - $max;
 	$out  = '<span class="pmx-swatches">';
 	foreach ( array_slice( $ids, 0, $max ) as $id ) {
-		$img = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
-		$cls = 'pmx-swatch' . ( $id === (int) $product_id ? ' is-current' : '' );
-		$out .= '<a class="' . $cls . '" href="' . esc_url( get_permalink( $id ) ) . '" title="' . esc_attr( promedix_short_title( get_the_title( $id ) ) ) . '"' . ( $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : '' ) . '><span class="pmx-visually-hidden">' . esc_html( get_the_title( $id ) ) . '</span></a>';
+		$cls   = 'pmx-swatch' . ( $id === (int) $product_id ? ' is-current' : '' );
+		$color = promedix_swatch_color( $id );
+		if ( $color ) {
+			// Plain colour: a solid dot ("Білий", "Чорний"...).
+			$cls  .= ' is-solid' . ( 0 === strpos( $color, '#FFF' ) ? ' is-light' : '' );
+			$style = ' style="background:' . esc_attr( $color ) . '"';
+		} else {
+			// Print: a close-up of one motif from the product photo.
+			$img = promedix_swatch_detail( $id );
+			if ( $img ) {
+				$cls .= ' has-detail';
+			} else {
+				$img = get_the_post_thumbnail_url( $id, 'woocommerce_gallery_thumbnail' );
+			}
+			$style = $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : '';
+		}
+		$out .= '<a class="' . $cls . '" href="' . esc_url( get_permalink( $id ) ) . '" title="' . esc_attr( promedix_short_title( get_the_title( $id ) ) ) . '"' . $style . '><span class="pmx-visually-hidden">' . esc_html( get_the_title( $id ) ) . '</span></a>';
 	}
 	if ( $more > 0 ) {
 		$out .= '<a class="pmx-swatch-more" href="' . esc_url( get_permalink( $product_id ) ) . '#pmx-colors" title="' . esc_attr__( 'Усі кольори моделі', 'promedix' ) . '">+' . (int) $more . '</a>';
