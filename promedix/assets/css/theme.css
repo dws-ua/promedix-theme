@@ -1215,7 +1215,7 @@ a.pmx-minicart__name:hover { color: var(--primary); text-decoration: underline; 
 .pmx-zaklady .pmx-card-form > p { margin: 0 0 20px; color: var(--text); }
 
 /* ---------- 3.7.8 Blog article ---------- */
-.pmx-single { padding-bottom: 0; }
+.pmx-single { padding-bottom: calc(var(--section) + 16px); }
 .pmx-ahead { position: relative; overflow: hidden; background: linear-gradient(90deg, #F7FBFD 0%, #EEF5F9 55%, #E2EEF5 100%); border-bottom: 1px solid var(--border); }
 .pmx-ahead::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("../img/wave-page.svg") right center / cover no-repeat; opacity: .7; }
 .pmx-ahead__in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 56px; align-items: center; padding-top: 32px !important; padding-bottom: 48px !important; }
@@ -1308,6 +1308,7 @@ a.pmx-minicart__name:hover { color: var(--primary); text-decoration: underline; 
 .pmx-pcard__t a:hover { color: var(--primary); }
 .pmx-pcard__meta { margin: auto 0 0; font-size: .875rem; color: var(--text-muted); }
 .pmx-blog .pmx-container > .pmx-pgrid { margin-top: 48px; }
+.pmx-pagination:empty { display: none; }
 .pmx-pagination { display: flex; justify-content: center; gap: 8px; margin-top: 40px; }
 .pmx-pagination .page-numbers { min-width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-sm); text-decoration: none; }
 .pmx-pagination .current { background: var(--primary); color: #fff; border-color: var(--primary); }
