@@ -15,6 +15,7 @@ require_once get_theme_file_path( 'inc/woocommerce.php' );
 require_once get_theme_file_path( 'inc/v3.php' );
 require_once get_theme_file_path( 'inc/seo-texts.php' );
 require_once get_theme_file_path( 'inc/landings.php' );
+require_once get_theme_file_path( 'inc/zaklady.php' );
 require_once get_theme_file_path( 'inc/sizes.php' );
 require_once get_theme_file_path( 'inc/woo-v3.php' );
 require_once get_theme_file_path( 'inc/quick-order.php' );

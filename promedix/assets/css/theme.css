@@ -1208,3 +1208,7 @@ a.pmx-minicart__name:hover { color: var(--primary); text-decoration: underline; 
   .woocommerce tr.woocommerce-shipping-totals .woocommerce-shipping-destination { margin: 6px 0 0; font-size: .875rem; font-weight: 500; color: var(--text-muted); text-align: left; }
   .woocommerce tr.woocommerce-shipping-totals .woocommerce-shipping-calculator { text-align: left; }
 }
+
+/* 3.7.6: «Медичне взуття для закладів» */
+.pmx-zaklady .pmx-teams__cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pmx-zaklady .pmx-card-form > p { margin: 0 0 20px; color: var(--text); }
