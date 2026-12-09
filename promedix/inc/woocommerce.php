@@ -332,7 +332,10 @@ add_action( 'woocommerce_shop_loop_item_title', function () {
  * Cached for 12 hours; cleared when a product is saved.
  */
 function promedix_model_map() {
-	$map = get_transient( 'promedix_model_map' );
+	// One cache per WPML language: a shared cache made UA cards link to RU products (and back).
+	$lang = apply_filters( 'wpml_current_language', null );
+	$key  = 'promedix_model_map' . ( $lang ? '_' . sanitize_key( $lang ) : '' );
+	$map  = get_transient( $key );
 	if ( is_array( $map ) ) {
 		return $map;
 	}
@@ -352,11 +355,14 @@ function promedix_model_map() {
 			$map[ $m[1] ][] = (int) $id;
 		}
 	}
-	set_transient( 'promedix_model_map', $map, 12 * HOUR_IN_SECONDS );
+	set_transient( $key, $map, 12 * HOUR_IN_SECONDS );
 	return $map;
 }
 add_action( 'save_post_product', function () {
 	delete_transient( 'promedix_model_map' );
+	foreach ( array( 'uk', 'ru' ) as $lang ) {
+		delete_transient( 'promedix_model_map_' . $lang );
+	}
 } );
 
 function promedix_swatches( $product_id, $max = 3 ) {
