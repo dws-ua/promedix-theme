@@ -331,3 +331,21 @@ add_shortcode( 'promedix_blog', function () {
 	}
 	return $h;
 } );
+
+/**
+ * Home page: three latest articles.
+ */
+add_shortcode( 'promedix_blog_latest', function () {
+	$ids = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 3, 'fields' => 'ids' ) );
+	if ( ! $ids ) {
+		return '';
+	}
+	$blog_id = (int) get_option( 'page_for_posts' );
+	$blog    = $blog_id ? get_permalink( promedix_wpml_id( $blog_id, 'page' ) ) : home_url( '/blog/' );
+	$h       = '<section class="pmx-section pmx-blog-latest" aria-labelledby="pmx-bl-t"><div class="pmx-container"><div class="pmx-ablock__head"><div><p class="pmx-eyebrow">' . esc_html__( 'Блог ProMedix', 'promedix' ) . '</p><h2 id="pmx-bl-t">' . esc_html__( 'Корисні статті', 'promedix' ) . '</h2></div>'
+		. '<a href="' . esc_url( $blog ) . '">' . esc_html__( 'Усі статті', 'promedix' ) . '</a></div><div class="pmx-pgrid">';
+	foreach ( $ids as $id ) {
+		$h .= promedix_post_card( $id );
+	}
+	return $h . '</div></div></section>';
+} );

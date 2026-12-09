@@ -1335,3 +1335,5 @@ a.pmx-minicart__name:hover { color: var(--primary); text-decoration: underline; 
   .pmx-pgrid { grid-template-columns: minmax(0, 1fr); }
   .pmx-ablock { padding-top: 40px !important; }
 }
+.pmx-blog-latest .pmx-ablock__head { align-items: flex-end; }
+.pmx-blog-latest .pmx-ablock__head .pmx-eyebrow { margin-bottom: 8px; }

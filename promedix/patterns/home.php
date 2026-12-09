@@ -11,4 +11,5 @@
 <!-- wp:pattern {"slug":"promedix/products"} /-->
 <!-- wp:pattern {"slug":"promedix/character"} /-->
 <!-- wp:pattern {"slug":"promedix/picker"} /-->
+<!-- wp:pattern {"slug":"promedix/blog-latest"} /-->
 <!-- wp:pattern {"slug":"promedix/seo-text"} /-->
