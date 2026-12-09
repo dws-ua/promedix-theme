@@ -1,0 +1,11 @@
+html,body{margin:0}
+.c{position:relative;width:1600px;height:1200px;background:#D0E5F6;font-family:Manrope,sans-serif;overflow:hidden;color:#142D38}
+.c img.p{position:absolute;display:block}
+.chip{display:inline-flex;align-items:center;gap:14px;background:rgba(255,255,255,.82);border-radius:999px;padding:14px 28px;font-weight:700;font-size:30px;color:#204D5B}
+.eye{font-weight:800;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:#286071}
+.big{font-weight:800;letter-spacing:-.03em;color:#142D38}
+.n{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#204D5B;color:#fff;font-weight:800;font-size:26px}
+.lbl{position:absolute;display:flex;align-items:center;gap:0}
+.lbl .dot{width:22px;height:22px;border-radius:50%;background:#204D5B;box-shadow:0 0 0 8px rgba(255,255,255,.8)}
+.lbl .ln{height:3px;background:#204D5B}
+.lbl .t{background:#fff;border-radius:14px;padding:14px 22px;font-weight:700;font-size:30px;color:#142D38;box-shadow:0 10px 24px rgba(20,45,56,.12)}
