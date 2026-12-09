@@ -23,8 +23,8 @@ function promedix_contacts() {
 		'facebook'             => '',
 		'telegram'             => '',
 		'viber'                => '',
-		// Slug of the "For teams and clinics" (B2B) page.
-		'b2b_page_slug'        => 'dlia-komand',
+		// Slug of the "For businesses" page (create it once; set here if different).
+		'b2b_page_slug'        => 'dlia-zakladiv',
 	) );
 }
 
@@ -73,24 +73,6 @@ function promedix_b2b_url() {
 	}
 	return home_url( '/#wholesale' );
 }
-
-/**
- * Old planned B2B address /dlia-zakladiv/ (never created): 301 to the real page
- * for teams and clinics, so old links and bookmarks land on it.
- */
-add_action( 'template_redirect', function () {
-	if ( ! is_404() ) {
-		return;
-	}
-	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore
-	if ( preg_match( '#^(ru/)?dlia-zakladiv$#', $path ) ) {
-		$url = promedix_b2b_url();
-		if ( false === strpos( $url, '#' ) ) {
-			wp_safe_redirect( $url, 301 );
-			exit;
-		}
-	}
-} );
 
 /**
  * Upload URL helper for images already in the media library.
